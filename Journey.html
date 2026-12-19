@@ -1,0 +1,404 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Journey</title>
+<meta name="claude:search" content="Journey is a mobile habit-tracking app prototype. You complete daily workout, study and water goals along a winding road map, earn XP and level up, add photo notes to a journey history, and get advice from an AI-style coach with voice. Similar to gamified habit trackers.">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<style>
+:root{box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);
+--bg:#f4f6fb;--card:#fff;--tx:#1b2033;--mu:#6b7390;--ac:#5b5bf0;--ok:#22b573;--road:#cfd5e6;--sh:0 4px 16px rgba(30,40,90,.1)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#10131f;--card:#1a1f33;--tx:#eef0fa;--mu:#9aa2c0;--ac:#8083ff;--ok:#38d48d;--road:#33395a;--sh:0 4px 16px rgba(0,0,0,.4)}}
+:root[data-theme="dark"]{--bg:#10131f;--card:#1a1f33;--tx:#eef0fa;--mu:#9aa2c0;--ac:#8083ff;--ok:#38d48d;--road:#33395a;--sh:0 4px 16px rgba(0,0,0,.4)}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+body{margin:0;background:var(--bg);color:var(--tx);font:16px/1.4 system-ui,-apple-system,Segoe UI,Roboto,sans-serif;max-width:480px;margin:0 auto;min-height:100vh;padding-bottom:80px}
+header{padding:16px 18px 8px}
+.top{display:flex;align-items:center;gap:12px}
+.av{width:48px;height:48px;border-radius:50%;background:var(--card);box-shadow:var(--sh);display:grid;place-items:center;font-size:26px;animation:bob 2.4s ease-in-out infinite}
+@keyframes bob{50%{transform:translateY(-4px)}}
+.lv{flex:1}.lv b{font-size:17px}.lv small{color:var(--mu);display:block}
+.bar{height:8px;background:var(--road);border-radius:9px;overflow:hidden;margin-top:6px}
+.bar i{display:block;height:100%;background:linear-gradient(90deg,var(--ac),var(--ok));border-radius:9px;transition:width .8s cubic-bezier(.2,.8,.2,1)}
+.pg{display:none;padding:6px 16px;animation:in .35s ease}.pg.on{display:block}
+@keyframes in{from{opacity:0;transform:translateY(10px)}}
+h2{margin:8px 2px 10px;font-size:19px}
+.card{background:var(--card);border-radius:16px;box-shadow:var(--sh);padding:14px;margin-bottom:10px}
+.map{background:var(--card);border-radius:20px;box-shadow:var(--sh);overflow:hidden}
+svg{display:block;width:100%;height:auto}
+.node{cursor:pointer}.node circle.n{transition:fill .5s}
+.pulse{animation:pl 1.6s ease-out infinite;transform-box:fill-box;transform-origin:center}
+@keyframes pl{from{opacity:.6;transform:scale(1)}to{opacity:0;transform:scale(1.9)}}
+.hero{animation:bob 1.8s ease-in-out infinite;transform-box:fill-box}
+.row{display:flex;align-items:center;gap:12px}
+.row .ic{font-size:26px;width:44px;height:44px;display:grid;place-items:center;background:var(--bg);border-radius:12px}
+.row .t{flex:1}.row .t small{color:var(--mu);display:block}
+.chk{width:28px;height:28px;border-radius:50%;border:2px solid var(--road);display:grid;place-items:center;color:#fff}
+.chk.d{background:var(--ok);border-color:var(--ok)}
+button,select,input,textarea{font:inherit;color:var(--tx)}
+.btn{background:var(--ac);color:#fff;border:0;border-radius:14px;padding:12px 18px;font-weight:600;width:100%;transition:transform .15s}
+.btn:active{transform:scale(.96)}.btn.s{background:var(--bg);color:var(--tx)}
+input,select,textarea{width:100%;background:var(--bg);border:1px solid var(--road);border-radius:12px;padding:10px;margin-bottom:8px}
+nav{position:fixed;bottom:0;left:50%;transform:translateX(-50%);width:100%;max-width:480px;background:var(--card);display:flex;padding:6px 6px calc(6px + env(safe-area-inset-bottom,0px));box-shadow:0 -4px 16px rgba(30,40,90,.1);z-index:5}
+nav button{flex:1;background:none;border:0;padding:6px;color:var(--mu);font-size:11px;transition:color .2s}
+nav button span{display:block;font-size:22px;transition:transform .25s}
+nav button.on{color:var(--ac)}nav button.on span{transform:translateY(-3px) scale(1.15)}
+.sheet{position:fixed;inset:0;background:rgba(0,0,0,.45);display:none;align-items:flex-end;z-index:9}
+.sheet.on{display:flex}
+.sheet>div{background:var(--card);width:100%;max-width:480px;margin:0 auto;border-radius:24px 24px 0 0;padding:22px 20px calc(22px + env(safe-area-inset-bottom,0px));text-align:center;animation:up .3s ease}
+@keyframes up{from{transform:translateY(100%)}}
+.big{font-size:64px;display:inline-block}
+.big.go{animation:jog .5s ease-in-out infinite alternate}
+@keyframes jog{from{transform:translateY(0) rotate(-6deg)}to{transform:translateY(-12px) rotate(6deg)}}
+.cnt{font-size:34px;font-weight:700;margin:6px 0}
+.bub{background:var(--ac);color:#fff;border-radius:18px 18px 18px 4px;padding:12px 14px;margin:8px 0;animation:in .4s}
+.tl{border-left:3px solid var(--road);margin-left:14px;padding-left:16px}
+.tl .card{position:relative}.tl .card:before{content:attr(data-e);position:absolute;left:-34px;top:12px;background:var(--bg);font-size:18px}
+.tl img{width:100%;border-radius:12px;margin-top:8px}
+.toast{position:fixed;top:calc(12px + env(safe-area-inset-top,0px));left:50%;transform:translate(-50%,-150%);background:var(--tx);color:var(--bg);padding:12px 18px;border-radius:16px;z-index:20;transition:transform .4s;max-width:90%;box-shadow:var(--sh)}
+.toast.on{transform:translate(-50%,0)}
+.conf{position:fixed;font-size:22px;pointer-events:none;z-index:30;animation:fall 1.4s ease-in forwards}
+@keyframes fall{to{transform:translateY(90vh) rotate(360deg);opacity:0}}
+.sheet>div{max-height:92vh;overflow:auto}.sheet .btn{margin-top:8px}
+#rb{display:none;margin:6px 16px 0;background:var(--ac);color:#fff;border-radius:14px;padding:10px 14px;font-weight:600;justify-content:space-between;cursor:pointer}#rb.on{display:flex;animation:in .3s}
+.ed{background:none;border:0;font-size:18px;padding:6px}.chips{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0}.chip{background:var(--bg);border:1px solid var(--road);border-radius:20px;padding:7px 12px;font-size:14px}.chip:active{transform:scale(.94)}
+.tap{width:120px;height:120px;border-radius:50%;border:0;background:var(--ac);color:#fff;font-size:34px;font-weight:700;box-shadow:var(--sh);margin:6px 0 10px;transition:transform .1s}.tap:active{transform:scale(.9)}
+.av{position:relative}.av img{width:100%;height:100%;border-radius:50%;object-fit:cover}.av .lb{position:absolute;right:-4px;bottom:-4px;font-size:15px;background:var(--card);border-radius:50%;width:22px;height:22px;display:grid;place-items:center;box-shadow:var(--sh)}
+.pp{width:84px;height:84px;border-radius:50%;background:var(--bg);margin:6px auto;display:grid;place-items:center;font-size:30px;overflow:hidden;border:2px dashed var(--road)}.pp img{width:100%;height:100%;object-fit:cover}
+.ar{background:var(--bg);border:1px solid var(--road);border-radius:10px;width:40px;height:40px;font-size:15px}.ar:disabled{opacity:.3}.card.row:active{transform:scale(.985)}.card{transition:transform .15s}
+#jf{position:fixed;top:0;bottom:0;left:0;right:0;max-width:480px;margin:0 auto;background:var(--bg);z-index:8;display:none;flex-direction:column;padding-top:env(safe-area-inset-top,0px)}#jf.on{display:flex;animation:in .3s}
+.jh{display:flex;justify-content:space-between;align-items:center;padding:12px 16px}.jb{flex:1;min-height:0;overflow:hidden}.jb svg{width:100%;height:100%}.jb.z{overflow:auto}.jb.z svg{height:auto}
+.zb{position:absolute;right:10px;top:10px;background:var(--card);box-shadow:var(--sh);border-radius:20px;padding:5px 10px;font-size:12px;color:var(--mu)}
+.fl{animation:flt 3s ease-in-out infinite alternate;transform-box:fill-box;transform-origin:center}@keyframes flt{from{transform:translateY(0) rotate(-4deg)}to{transform:translateY(-6px) rotate(4deg)}}
+.lu{position:fixed;inset:0;background:rgba(10,12,30,.88);color:#fff;display:grid;place-items:center;text-align:center;z-index:40;animation:in .3s}.lu .big{font-size:96px;animation:pop .8s cubic-bezier(.3,1.6,.5,1)}.lu h2{font-size:34px;margin:8px 0}@keyframes pop{from{transform:scale(0)}}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+.chead{display:flex;align-items:center;gap:10px;margin:6px 0 8px}.cinfo{flex:1}.cinfo small{color:var(--mu);display:block}
+.cav{width:46px;height:46px;border-radius:50%;background:var(--card);box-shadow:var(--sh);display:grid;place-items:center;font-size:26px}
+.cm{height:calc(100vh - 400px);height:calc(100dvh - 400px);min-height:220px;overflow-y:auto;display:flex;flex-direction:column;gap:8px;padding:4px 2px}
+.m{max-width:86%;padding:10px 13px;border-radius:18px;white-space:pre-line;animation:in .25s;overflow-wrap:anywhere}.m.a{background:var(--card);box-shadow:var(--sh);border-bottom-left-radius:5px;align-self:flex-start}.m.u{background:var(--ac);color:#fff;border-bottom-right-radius:5px;align-self:flex-end}
+.dots i{display:inline-block;width:7px;height:7px;margin:0 2px;border-radius:50%;background:var(--mu);animation:dt 1s infinite}.dots i:nth-child(2){animation-delay:.15s}.dots i:nth-child(3){animation-delay:.3s}@keyframes dt{50%{transform:translateY(-5px)}}
+.sc{height:8px;background:var(--road);border-radius:6px;margin-top:8px;overflow:hidden}.sc i{display:block;height:100%;background:linear-gradient(90deg,#f0a93a,var(--ok));border-radius:6px;transition:width .8s}
+.qk{display:flex;gap:8px;overflow-x:auto;padding:6px 0;scrollbar-width:none}.qk .chip{white-space:nowrap;flex:none}
+.cin{display:flex;gap:8px;align-items:center;position:sticky;bottom:calc(68px + env(safe-area-inset-bottom,0px));background:var(--bg);padding:6px 0;z-index:2}.cin input{margin:0;flex:1;border-radius:22px;padding:12px 14px}
+.snd{width:46px;height:46px;border-radius:50%;border:0;background:var(--ac);color:#fff;box-shadow:var(--sh);font-size:20px;flex:none}
+.sr{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:9px 0;border-bottom:1px solid var(--road)}.sr select{width:auto;margin:0;max-width:170px}.sr input[type=range]{width:130px;padding:0;margin:0;border:0;background:none}.sr input[type=checkbox]{width:24px;height:24px;margin:0}
+.sw{width:28px;height:28px;border-radius:50%;border:2px solid var(--card);box-shadow:0 0 0 1px var(--road);margin-left:5px;padding:0}.sh2{font-weight:700;margin:16px 0 2px;color:var(--ac)}
+.br{height:200px;display:grid;place-items:center}.bc{width:90px;height:90px;border-radius:50%;background:radial-gradient(var(--ok),var(--ac));animation:brz 14s ease-in-out infinite}@keyframes brz{0%{transform:scale(1)}28%{transform:scale(1.9)}57%{transform:scale(1.9)}100%{transform:scale(1)}}
+.noa *{animation:none!important;transition:none!important}
+.kpg{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:10px}.kp{text-align:center;margin:0}.kp div{font-size:26px}.kp b{font-size:20px;display:block}.kp small,.mu{color:var(--mu)}
+.wk{display:flex;gap:6px;margin:12px 0 4px}.wk>div{flex:1;text-align:center}.wk small{display:block;font-size:11px;color:var(--mu)}.col{height:90px;display:flex;align-items:flex-end;background:var(--bg);border-radius:8px;overflow:hidden;margin-bottom:4px}.col i{display:block;width:100%;background:linear-gradient(0deg,var(--ac),var(--ok));border-radius:8px 8px 0 0;transition:height .8s cubic-bezier(.2,.8,.2,1)}
+.bds{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px}.bd{background:var(--card);border-radius:14px;padding:10px 6px;text-align:center;box-shadow:var(--sh);opacity:.5}.bd.on{opacity:1;animation:pop .5s}.bd div{font-size:26px}.bd b{font-size:12px;display:block}.bd small{font-size:10px;color:var(--mu);display:block}
+html{-webkit-text-size-adjust:100%;touch-action:manipulation;overscroll-behavior-y:none}
+button,.chip,.node,.chk,nav button{-webkit-user-select:none;user-select:none;touch-action:manipulation}
+input,select,textarea{font-size:max(16px,1em)}
+.chip{min-height:40px}.ar,.ed{min-width:44px;min-height:44px}.chk{width:32px;height:32px}nav button{min-height:58px}
+.sheet>div{overscroll-behavior:contain;-webkit-overflow-scrolling:touch}
+body:has(.sheet.on),body:has(#jf.on){overflow:hidden}
+.tl .card{content-visibility:auto;contain-intrinsic-size:auto 120px}
+.paused *{animation-play-state:paused!important}
+.kb nav{display:none}.kb .cin{bottom:0}
+@media (max-width:360px){.qk .chip{font-size:13px}.kpg{gap:8px}.bds{gap:6px}}
+</style>
+</head>
+<body>
+<header><div class="top"><div class="av" id="av" onclick="askName()">🚶</div><div class="lv"><b id="lt"></b><small id="xt"></small><div class="bar"><i id="xb"></i></div></div><div style="font-size:20px">🔥<b id="st">1</b></div><button class="chip" onclick="openSet()" aria-label="Settings">⚙️</button></div></header>
+
+<div id="rb" onclick="openS(S.run.id)"></div><section class="pg on" id="p-map"><h2 id="mh">Today's Journey</h2><div class="map"><svg id="svg"></svg></div><p style="color:var(--mu);text-align:center;font-size:13px">Tap the glowing stop to start it</p></section>
+
+<section class="pg" id="p-rt"><div style="display:flex;justify-content:space-between;align-items:center"><h2>Daily Routine</h2><button class="chip" id="rob" onclick="rord()">↕ Reorder</button></div><div id="rs"></div><div id="tasks"></div>
+<div class="card"><b>Workout &amp; goal library</b><p style="color:var(--mu);margin:4px 0;font-size:14px">Tap one to add it, then adjust the name, time and reminder.</p><div class="chips" id="lib"></div><button class="btn" onclick="openE(0)">+ Custom goal</button></div>
+<button class="btn s" onclick="newDay()">Start a new day</button></section>
+
+<section class="pg" id="p-jn"><h2>Journey History</h2><div class="map" id="jm" onclick="jtap(event)" style="margin-bottom:8px;position:relative;cursor:zoom-in"><svg id="jsvg"></svg><span class="zb">🔍 Whole journey</span></div><p style="color:var(--mu);text-align:center;font-size:13px;margin:0 0 12px">Tap the map to see your whole journey. Tap a pin to reopen a memory.</p>
+<div class="card"><textarea id="nx" rows="2" placeholder="Note today's event..."></textarea><input type="file" id="pic" accept="image/*"><button class="btn" onclick="addN()">Save to journey</button></div>
+<div class="tl" id="tl"></div></section>
+
+<section class="pg" id="p-ai"><div class="chead"><div class="cav">🤖</div><div class="cinfo"><b>Journey Assistant</b><small id="cst"></small></div><button class="chip" id="undo" style="display:none" onclick="undoC()">↩ Undo</button><button class="chip" onclick="clrC()" aria-label="Clear chat">🧹 Clear</button></div><div class="cm" id="cm"></div><div class="qk" id="qk"></div><div class="cin"><input id="ci" placeholder="Message your assistant…" autocomplete="off" enterkeyhint="send" onkeydown="if(event.key==='Enter')send()"><button class="snd" onclick="send()" aria-label="Send">➤</button></div></section>
+
+<section class="pg" id="p-in"><h2>Insights</h2><div class="kpg" id="ik"></div><div class="card" id="iw"></div><div class="card" id="ifc"></div><h2>Badges <small class="mu" id="ic"></small></h2><div class="bds" id="ib"></div><div style="display:flex;gap:8px;margin-top:12px"><button class="btn s" onclick="share()">📤 Share progress</button><button class="btn s" style="margin-top:0" onclick="toast(rest())">😴 Rest day</button></div></section>
+
+<nav><button class="on" data-p="map"><span>🗺️</span>Map</button><button data-p="rt"><span>✅</span>Routine</button><button data-p="jn"><span>📖</span>Journal</button><button data-p="in"><span>📊</span>Insights</button><button data-p="ai"><span>🤖</span>Assistant</button></nav>
+
+<div class="sheet" id="sh"><div><div class="big" id="se">🏃</div><h2 id="sn" style="margin:6px 0"></h2><div class="cnt" id="sc">0</div><div class="bar" style="margin-bottom:16px"><i id="sb" style="width:0"></i></div><div id="sctl"></div><button class="btn s" style="margin-top:8px" onclick="closeS()">Close</button></div></div>
+<div class="sheet" id="ed"><div style="text-align:left"><h2 id="eh" style="margin:0 0 12px"></h2><div style="display:flex;gap:8px"><input id="ee" placeholder="😀" style="width:64px;text-align:center;font-size:22px"><input id="en" placeholder="Goal name" maxlength="30"></div><div style="display:flex;gap:8px"><select id="ek" onchange="tk()"><option value="t">⏱ Timer (min)</option><option value="c">🔢 Counter</option></select><input id="eg" type="number" min="1" inputmode="numeric" placeholder="Target"></div><input id="eu" placeholder="Unit: reps, glasses, pages"><small style="color:var(--mu)">⏰ Reminder time (optional)</small><input id="ea" type="time"><button class="btn" onclick="saveE()">Save</button><button class="btn s" id="edl" onclick="delE()">🗑 Delete goal</button><button class="btn s" onclick="$('ed').classList.remove('on')">Cancel</button></div></div>
+<div class="sheet" id="sst"><div style="text-align:left"><div style="display:flex;justify-content:space-between;align-items:center"><h2 style="margin:0">⚙️ Settings</h2><button class="chip" onclick="$('sst').classList.remove('on')">✕</button></div><div id="ssb"></div></div></div>
+<div class="sheet" id="nm"><div><div class="big">👋</div><h2 id="nh" style="margin:6px 0">Welcome to Journey</h2><p style="color:var(--mu);margin:0 0 12px">What should we call you?</p><input id="nmi" placeholder="Your name" maxlength="20" onkeydown="if(event.key==='Enter')setName()"><div class="pp" id="ppv" onclick="$('pf').click()">📷</div><small style="color:var(--mu)">Tap to add a profile photo</small><input type="file" id="pf" accept="image/*" hidden onchange="pickPic(this)"><button class="btn" onclick="setName()">Save</button><button class="btn s" onclick="tp=null;S.pic=null;ppv()">Remove photo</button></div></div>
+<div class="sheet" id="ns" onclick="this.classList.remove('on')"><div id="nsb"></div></div>
+<div id="jf"><div class="jh"><div><b id="jt"></b><small id="js" style="color:var(--mu);display:block"></small></div><div><button class="chip" id="jzb" onclick="jz()">🔎 Zoom</button> <button class="chip" onclick="closeJ()">✕</button></div></div><div class="jb" id="jb"><svg id="jfs"></svg></div></div>
+<div class="toast" id="to"></div>
+
+<script>
+const $=id=>document.getElementById(id);
+const AV=['🚶','🏃','🧗','🚴','🏋️','🏆'],TITLE=['Wanderer','Walker','Climber','Rider','Warrior','Champion'];
+const LIB=[['🏃','Jogging','t',30],['🚶','Walking','t',30],['🚴','Cycling','t',30],['🏊','Swimming','t',30],['🧘','Yoga','t',20],['🤸','Stretching','t',10],['🪢','Jump rope','t',10],['⏳','Plank','t',3],['💪','Pull-ups','c',20,'reps'],['🤜','Push-ups','c',30,'reps'],['🦵','Squats','c',40,'reps'],['🔥','Sit-ups','c',30,'reps'],['🏋️','Lunges','c',24,'reps'],['📚','Study','t',60],['📖','Reading','c',20,'pages'],['💧','Water','c',8,'glasses'],['🧠','Meditation','t',10]];
+function DEF(){return [{id:1,n:'Morning jog',e:'🏃',k:'t',g:30,u:'',at:'06:30',d:0},{id:2,n:'Pull-ups',e:'💪',k:'c',g:20,u:'reps',at:'',d:0},{id:3,n:'Study',e:'📚',k:'t',g:120,u:'',at:'10:00',d:0},{id:4,n:'Drink water',e:'💧',k:'c',g:8,u:'glasses',at:'',d:0},{id:5,n:'Evening walk',e:'🚶',k:'t',g:30,u:'',at:'18:30',d:0}]}
+const esc=s=>String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;');
+const fmt=s=>{const h=Math.floor(s/3600),m=Math.floor(s%3600/60),c=s%60,p=n=>String(n).padStart(2,'0');return h?h+':'+p(m)+':'+p(c):m+':'+p(c)};
+let S={tasks:[{id:1,n:'Morning jog',e:'🏃',d:0},{id:2,n:'Pull-ups',e:'💪',d:0},{id:3,n:'Study 2h',e:'📚',d:0},{id:4,n:'Drink water',e:'💧',d:0},{id:5,n:'Evening walk',e:'🚶',d:0}],xp:0,streak:1,notes:[],name:'',day:1,hist:{}};
+try{const r=localStorage.getItem('jr');if(r)S=JSON.parse(r)}catch(e){}
+S.day=S.day||1;S.hist=S.hist||{};S.name=S.name||'';S.cnt=S.cnt||{};
+if(S.ver!==2){S.ver=2;S.run=null;S.cnt={};S.xp=0;S.streak=1;S.tasks=DEF()}
+let sv;const save=()=>{clearTimeout(sv);sv=setTimeout(flush,400)};const flush=()=>{if(window.nosave)return;try{localStorage.setItem('jr',JSON.stringify(S))}catch(e){toast('Storage is full: delete old photos to keep saving')}};addEventListener('pagehide',flush);document.addEventListener('visibilitychange',()=>{if(document.hidden)flush()});
+const lvl=()=>Math.min(5,Math.floor(S.xp/60));
+const nextT=()=>S.tasks.find(t=>!t.d);
+
+function toast(m){const t=$('to');t.textContent=m;t.classList.add('on');setTimeout(()=>t.classList.remove('on'),3200)}
+function confetti(){for(let i=0;i<22;i++){const c=document.createElement('div');c.className='conf';c.textContent=['🎉','⭐','✨','🔥'][i%4];c.style.left=Math.random()*100+'vw';c.style.top='-5vh';c.style.animationDelay=Math.random()*.4+'s';document.body.appendChild(c);setTimeout(()=>c.remove(),2000)}}
+
+
+function map(){
+ const n=S.tasks.length,H=110,W=360,pts=S.tasks.map((t,i)=>[i%2?270:90,60+i*H]);
+ pts.unshift([180,-5+0]);pts.push([180,60+n*H]);
+ const ys=pts.map(p=>p[1]);let d='M'+pts[0][0]+' '+pts[0][1];
+ for(let i=1;i<pts.length;i++){const a=pts[i-1],b=pts[i],m=(a[1]+b[1])/2;d+=` C${a[0]} ${m},${b[0]} ${m},${b[0]} ${b[1]}`}
+ const done=S.tasks.filter(t=>t.d).length,cur=S.tasks.findIndex(t=>!t.d);
+ let h=`<defs><linearGradient id="g" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="var(--ac)"/><stop offset="1" stop-color="var(--ok)"/></linearGradient></defs>
+ <path d="${d}" fill="none" stroke="var(--road)" stroke-width="22" stroke-linecap="round"/>
+ <path d="${d}" fill="none" stroke="var(--bg)" stroke-width="3" stroke-dasharray="2 12" stroke-linecap="round"/>
+ <path id="pp" d="${d}" fill="none" stroke="url(#g)" stroke-width="10" stroke-linecap="round" stroke-dasharray="0 9999" style="transition:stroke-dasharray 1.2s ease"/>
+ <text x="180" y="20" text-anchor="middle" font-size="14" fill="var(--mu)">🏁 START</text>`;
+ S.tasks.forEach((t,i)=>{const [x,y]=pts[i+1],c=t.d?'var(--ok)':i==cur?'var(--ac)':'var(--card)';
+  h+=`<g class="node" onclick="openS(${t.id})">${i==cur?`<circle class="pulse" cx="${x}" cy="${y}" r="30" fill="var(--ac)"/>`:''}<circle class="n" cx="${x}" cy="${y}" r="30" fill="${c}" stroke="${t.d||i==cur?'none':'var(--road)'}" stroke-width="3"/><text x="${x}" y="${y+9}" text-anchor="middle" font-size="26">${t.d?'✅':t.e}</text><text x="${x}" y="${y+50}" text-anchor="middle" font-size="13" fill="var(--tx)">${t.n}</text></g>`});
+ const hp=cur<0?pts[pts.length-1]:pts[cur+1];
+ h+=`<text x="${pts[pts.length-1][0]}" y="${pts[pts.length-1][1]-10}" text-anchor="middle" font-size="34">🏆</text>`;
+ h+=`<text class="hero" x="${hp[0]+(cur<0?0:(hp[0]<180?-52:52))}" y="${hp[1]-26}" text-anchor="middle" font-size="34">${AV[lvl()]}</text>`;
+ const s=$('svg');s.setAttribute('viewBox',`0 0 ${W} ${60+n*H+60}`);s.innerHTML=h;
+ const p=$('pp'),L=p.getTotalLength();setTimeout(()=>p.setAttribute('stroke-dasharray',`${L*Math.min(1,(done+.5)/(n+1))*(done?1:0)} 9999`),60)}
+
+
+let cur=null,tm=null;
+
+function addN(){const x=$('nx').value.trim(),f=$('pic').files[0];if(!x&&!f)return;
+ const done=img=>{S.notes.unshift({x,img,day:S.day,l:lvl(),e:AV[lvl()],t:new Date().toLocaleString([],{dateStyle:'medium',timeStyle:'short'})});try{save()}catch(e){}$('nx').value='';$('pic').value='';render();toast('Saved to your journey 📸')};
+ if(!f)return done('');const r=new FileReader();r.onload=()=>{const im=new Image();im.onload=()=>{const c=document.createElement('canvas'),k=Math.min(1,500/im.width);c.width=im.width*k;c.height=im.height*k;c.getContext('2d').drawImage(im,0,0,c.width,c.height);done(c.toDataURL('image/jpeg',.6))};im.src=r.result};r.readAsDataURL(f)}
+
+function advice(){const t=nextT(),d=S.tasks.filter(x=>x.d).length,n=S.tasks.length;
+ if(!t)return `Amazing${S.name?', '+S.name:''}! All ${n} goals done today. Write a note about it in your journal and rest well. 🌙`;
+ const h=new Date().getHours(),g=h<12?'Good morning':h<18?'Good afternoon':'Good evening';
+ if(!d)return `${g}${S.name?', '+S.name:''}! Your road is waiting. Start small: "${t.n}" is the next stop and earns 20 XP. You've got this! 💪`;
+ return `${d} of ${n} done, keep the streak alive! Next goal: "${t.n}". Just ${Math.ceil(20/1)} XP to the next stretch of road. 🔥`}
+function notif(){const m='Next goal: '+(nextT()?nextT().n:'rest and journal')+' 🚀';toast('🔔 '+m);try{if('Notification' in window){Notification.requestPermission().then(p=>{if(p==='granted')new Notification('Journey',{body:m})})}}catch(e){}}
+setInterval(()=>{if(nextT())toast('🤖 '+advice().split('.')[0]+'.')},1800000);
+
+document.querySelectorAll('nav button').forEach(b=>b.onclick=()=>{document.querySelectorAll('nav button,.pg').forEach(x=>x.classList.remove('on'));b.classList.add('on');$('p-'+b.dataset.p).classList.add('on');if(b.dataset.p=='map')map()});
+function jpath(){
+ const n=S.day,H=100,tot=80+n*H+40,pts=[[180,tot-35]];
+ for(let i=1;i<=n;i++)pts.push([i%2?100:260,tot-35-i*H]);
+ let d='M'+pts[0][0]+' '+pts[0][1];
+ for(let i=1;i<pts.length;i++){const a=pts[i-1],b=pts[i],m=(a[1]+b[1])/2;d+=` C${a[0]} ${m},${b[0]} ${m},${b[0]} ${b[1]}`}
+ let h=`<path d="${d}" fill="none" stroke="var(--road)" stroke-width="20" stroke-linecap="round"/><path d="${d}" fill="none" stroke="var(--bg)" stroke-width="3" stroke-dasharray="2 12" stroke-linecap="round"/><text x="180" y="${tot-6}" text-anchor="middle" font-size="13" fill="var(--mu)">🚩 The beginning</text>`;
+ for(let i=1;i<=n;i++){const [x,y]=pts[i],r=S.hist[i],td=i==n,c=td?'var(--ac)':r&&r[0]==r[1]?'var(--ok)':'#f0a93a';
+  h+=(td?`<circle class="pulse" cx="${x}" cy="${y}" r="26" fill="var(--ac)"/>`:'')+`<circle cx="${x}" cy="${y}" r="26" fill="${c}"/><text x="${x}" y="${y+5}" text-anchor="middle" font-size="14" font-weight="700" fill="#fff">D${i}</text>`;
+  h+=td?`<text class="hero" x="${x}" y="${y-36}" text-anchor="middle" font-size="30">${AV[lvl()]}</text>`:`<text x="${x}" y="${y+44}" text-anchor="middle" font-size="11" fill="var(--mu)">${r?r[0]+'/'+r[1]+' goals':''}</text>`;
+  let j=0;S.notes.forEach((o,k)=>{if((o.day||1)!=i)return;const px=x+(x<180?-1:1)*(44+(j%2)*34),py=y+Math.floor(j/2)*34;j++;
+   h+=`<g class="node" onclick="showNote(${k})"><circle cx="${px}" cy="${py}" r="15" fill="var(--card)" stroke="var(--ac)" stroke-width="2"/><text x="${px}" y="${py+6}" text-anchor="middle" font-size="16">${o.img?'📸':'📝'}</text></g>`})}
+ const s=$('jsvg');s.setAttribute('viewBox',`0 0 360 ${tot}`);s.innerHTML=h}
+let sig='';
+const el=()=>{const r=S.run;return r?(r.acc+(r.s?(Date.now()-r.s)*r.f:0))/60000:0};
+const prog=t=>t.k=='t'?(S.run&&S.run.id==t.id?Math.min(t.g,el()):0):(S.cnt[t.id]||0);
+function openS(id){let t=S.tasks.find(x=>x.id==id);if(!t)return;if(t.d)return toast('Already done ✅');
+ if(S.run&&S.run.id!=id){const o=S.tasks.find(x=>x.id==S.run.id);if(o){t=o;toast('Finish or reset "'+o.n+'" first')}else S.run=null}
+ cur=t;sig='';$('sh').classList.add('on');paint();clearInterval(tm);tm=setInterval(paint,500);banner()}
+function closeS(){clearInterval(tm);$('sh').classList.remove('on');banner()}
+function paint(f){const t=cur;if(!t)return;if(f)sig='';const p=prog(t),dn=p>=t.g,r=S.run&&S.run.id==t.id?S.run:null,on=!!(r&&r.s&&!dn);
+ $('se').textContent=t.e;$('sn').textContent=t.n;$('se').className='big'+(on?' go':'');$('sb').style.width=Math.min(100,p/t.g*100)+'%';
+ $('sc').textContent=t.k=='t'?fmt(Math.max(0,Math.ceil((t.g-p)*60))):Math.floor(p)+' / '+t.g+' '+esc(t.u);
+ const k=[t.id,dn,on,!!r,p>0].join();if(k==sig)return;sig=k;
+ $('sctl').innerHTML=(t.k=='t'?(dn?'':on?'<button class="btn s" onclick="pause()">⏸ Pause</button>':`<button class='btn' onclick='go()'>${r?'▶ Resume':'▶ Start'}</button>`):(dn?'':'<button class="tap" onclick="bump(1)">+1</button><button class="btn s" onclick="bump(-1)">−1</button>'))+(dn?'<button class="btn" onclick="finish()">✅ Finish & claim 20 XP</button>':'')+((r||(t.k=='c'&&p>0))?'<button class="btn s" onclick="reset()">↺ Reset</button>':'')}
+function go(){const r=S.run;if(r&&r.id==cur.id)r.s=Date.now();else S.run={id:cur.id,acc:0,s:Date.now(),f:1};try{if('Notification' in window&&Notification.permission=='default')Notification.requestPermission()}catch(e){}save();paint(1)}
+function pause(){const r=S.run;r.acc+=(Date.now()-r.s)*r.f;r.s=0;save();paint(1)}
+function bump(n){S.cnt[cur.id]=Math.max(0,(S.cnt[cur.id]||0)+n);try{navigator.vibrate(15)}catch(e){}save();paint()}
+function reset(){if(S.run&&S.run.id==cur.id)S.run=null;S.cnt[cur.id]=0;save();paint(1)}
+function finish(){const t=cur;if(!t||prog(t)<t.g)return toast('Not there yet, keep going 💪');t.d=1;if(S.run&&S.run.id==t.id)S.run=null;delete S.cnt[t.id];const o=lvl();S.xp+=20;if(S.tasks.every(x=>x.d))S.streak++;save();closeS();confetti();toast('+20 XP · '+t.n+' complete! 🎉');if(lvl()>o)setTimeout(levelUp,1200);render()}
+function banner(){const b=$('rb'),r=S.run,t=r&&S.tasks.find(x=>x.id==r.id);if(!t){b.className='';return}
+ const rem=Math.max(0,Math.ceil((t.g-Math.min(t.g,el()))*60));
+ if(!rem&&!r.n){r.n=1;save();const m=t.e+' '+t.n+' time is up! Tap to finish';toast(m);ping(m)}
+ b.className=$('sh').classList.contains('on')?'':'on';
+ b.innerHTML=`<span>${t.e} ${esc(t.n)}</span><span>${rem?(r.s?'⏱ ':'⏸ ')+fmt(rem):'✅ Done, tap to finish'}</span>`}
+let ed=0;
+function openE(id,p){const t=id?S.tasks.find(x=>x.id==id):null;ed=t?t.id:0;
+ const v=t||(p?{e:p[0],n:p[1],k:p[2],g:p[3],u:p[4]||'',at:''}:{e:'⭐',n:'',k:'t',g:30,u:'',at:''});
+ $('eh').textContent=t?'Edit goal':'New goal';$('en').value=v.n;$('ee').value=v.e;$('ek').value=v.k;$('eg').value=v.g;$('eu').value=v.u||'';$('ea').value=v.at||'';$('edl').style.display=t?'':'none';tk();$('ed').classList.add('on')}
+function tk(){$('eu').style.display=$('ek').value=='c'?'':'none'}
+function saveE(){const n=$('en').value.trim(),k=$('ek').value;if(!n)return toast('Give your goal a name');
+ const o={n,e:$('ee').value.trim()||'⭐',k,g:Math.max(1,parseInt($('eg').value)||1),u:k=='c'?($('eu').value.trim()||'times'):'',at:$('ea').value};
+ if(ed)Object.assign(S.tasks.find(x=>x.id==ed),o);else S.tasks.push({id:Date.now(),d:0,...o});
+ save();$('ed').classList.remove('on');render();toast(ed?'Goal updated ✏️':'Added to your road 🛣️')}
+function delE(){S.tasks=S.tasks.filter(x=>x.id!=ed);if(S.run&&S.run.id==ed)S.run=null;delete S.cnt[ed];save();$('ed').classList.remove('on');render();toast('Goal removed')}
+function newDay(){const dn=S.tasks.filter(t=>t.d).length;S.hist[S.day]=[dn,S.tasks.length];if(!dn)S.streak=1;S.day++;S.tasks.forEach(t=>t.d=0);S.run=null;S.cnt={};save();render();toast('Day '+S.day+' begins, your journey road grew ☀️')}
+function rollover(){const k=new Date().toDateString();if(S.last){const df=Math.round((new Date(k)-new Date(S.last))/864e5);if(df>0){const dn=S.tasks.filter(x=>x.d).length;S.hist[S.day]=[dn,S.tasks.length];for(let i=1;i<df&&i<30;i++)S.hist[S.day+i]=[0,S.tasks.length];S.day+=Math.min(df,30);if(df>1||dn<S.tasks.length)S.streak=1;S.tasks.forEach(x=>x.d=0);S.run=null;S.cnt={}}}S.last=k;save()}
+const fired={};
+setInterval(banner,1000);
+setInterval(()=>{const d=new Date(),hm=String(d.getHours()).padStart(2,'0')+':'+String(d.getMinutes()).padStart(2,'0');S.tasks.forEach(t=>{const k=t.id+hm+S.day;if(t.at==hm&&!t.d&&!fired[k]){fired[k]=1;const m=t.e+' Time for '+t.n+'!';toast('⏰ '+m);ping(m)}})},15000);
+let rm=false,tp=null,zm=0;
+const SC=[['🌲','🌼'],['🌳','🦋'],['⛰️','🌲'],['🏙️','🌳'],['🏔️','❄️'],['🌟','🏰']];
+const Q=['Every step counts, even the small ones.','Discipline beats motivation. Show up today.','You are building the person you want to be.','One more goal, one more mile of road.','Rest if you must, but never quit.'];
+function head(){const l=lvl(),p=S.xp%60;$('av').innerHTML=S.pic?`<img src='${S.pic}' alt=''><span class='lb'>${AV[l]}</span>`:AV[l];$('lt').textContent=(S.name||'Traveler')+' · Lv '+(l+1);$('xt').textContent=TITLE[l]+' · Day '+S.day+' · '+S.xp+' XP';$('xb').style.width=(l==5?100:p/60*100)+'%';$('st').textContent=S.streak}
+function tasks(){const n=S.tasks.length,d=S.tasks.filter(t=>t.d).length;
+ $('rs').innerHTML=`<div class='card' style='display:flex;justify-content:space-between'><b>✅ ${d}/${n} done</b><span style='color:var(--mu)'>⭐ +${d*20} XP today</span></div>`;
+ $('tasks').innerHTML=S.tasks.map((t,i)=>{const sub=`${t.g} ${t.k=='t'?'min':esc(t.u)}${t.at?' · ⏰ '+t.at:''} · +20 XP`;
+  return rm?`<div class='card row'><div class='ic'>${t.e}</div><div class='t'><b>${esc(t.n)}</b><small>${sub}</small></div><button class='ar' onclick='mv(${i},-1)' ${i?'':'disabled'}>▲</button><button class='ar' onclick='mv(${i},1)' ${i<n-1?'':'disabled'}>▼</button></div>`:`<div class='card row'><div class='ic' onclick='openS(${t.id})'>${t.e}</div><div class='t' onclick='openS(${t.id})'><b>${esc(t.n)}</b><small>${sub}</small></div><button class='ed' onclick='openE(${t.id})' aria-label='Edit goal'>✏️</button><div class='chk ${t.d?'d':''}' onclick='openS(${t.id})'>${t.d?'✓':''}</div></div>`}).join('');
+ $('lib').innerHTML=LIB.map((p,i)=>`<button class='chip' onclick='openE(0,LIB[${i}])'>${p[0]} ${p[1]}</button>`).join('');
+ $('rob').textContent=rm?'✔ Done':'↕ Reorder'}
+function rord(){rm=!rm;tasks();if(rm)toast('Use ▲ ▼ to reorder your road')}
+function mv(i,d){const j=i+d;if(j<0||j>=S.tasks.length)return;[S.tasks[i],S.tasks[j]]=[S.tasks[j],S.tasks[i]];save();tasks();map();deco()}
+function deco(){const s=$('svg'),h=s.viewBox.baseVal.height,sc=SC[lvl()];let o='';for(let y=70,i=0;y<h-30;y+=62,i++)o+=`<text class='fl' x='${i%2?325:10}' y='${y}' font-size='${22+i%3*5}' style='animation-delay:${i*.3}s' opacity='.85'>${sc[i%2]}</text>`;s.insertAdjacentHTML('afterbegin',o)}
+function stats(){const d=S.tasks.filter(t=>t.d).length,n=S.tasks.length||1;$('mh').innerHTML=`Day ${S.day} · ${d}/${S.tasks.length} goals<div class='bar' style='height:6px;font-size:0;margin-top:6px'><i style='width:${d/n*100}%'></i></div>`}
+function pickPic(i){const f=i.files[0];if(!f)return;const r=new FileReader();r.onload=()=>{const im=new Image();im.onload=()=>{const c=document.createElement('canvas'),s=Math.min(im.width,im.height);c.width=c.height=160;c.getContext('2d').drawImage(im,(im.width-s)/2,(im.height-s)/2,s,s,0,0,160,160);tp=c.toDataURL('image/jpeg',.7);ppv()};im.src=r.result};r.readAsDataURL(f)}
+function ppv(){$('ppv').innerHTML=tp?`<img src='${tp}' alt=''>`:'📷'}
+function askName(){tp=S.pic||null;$('nmi').value=S.name;$('nh').textContent=S.name?'Your profile':'Welcome to Journey';ppv();$('nm').classList.add('on')}
+function setName(){const v=$('nmi').value.trim();if(!v)return toast('Please enter your name');S.name=v.slice(0,20);S.pic=tp;save();$('nm').classList.remove('on');render();toast('Welcome, '+S.name+'! 🚀')}
+function jtap(e){if(e.target.closest&&e.target.closest('.node'))return;openJ()}
+function openJ(){const s=$('jsvg'),f=$('jfs'),ph=S.notes.filter(n=>n.img).length;f.setAttribute('viewBox',s.getAttribute('viewBox'));f.innerHTML=s.innerHTML;zm=0;$('jb').className='jb';$('jt').textContent=(S.name||'Your')+' · whole journey';$('js').textContent=S.day+' days · '+S.notes.length+' memories · '+ph+' photos · '+S.xp+' XP';$('jf').classList.add('on')}
+function closeJ(){$('jf').classList.remove('on')}
+function jz(){zm=!zm;$('jb').className='jb'+(zm?' z':'')}
+function notes(){$('tl').innerHTML=S.notes.length?S.notes.map((n,k)=>`<div class='card' data-e='${n.e}' onclick='showNote(${k})'><small style='color:var(--mu)'>Day ${n.day||1} · ${n.t} · Level ${n.l+1}</small><div>${esc(n.x)}</div>${n.img?`<img src='${n.img}' alt='' loading='lazy'>`:''}</div>`).join(''):`<div class='card' style='text-align:center;color:var(--mu)'>🌱 Your first memory starts the road.<br>Add a note or photo above.</div>`}
+function showNote(k){const o=S.notes[k];if(!o)return;$('nsb').innerHTML=`<div class='big'>${o.img?'📸':'📝'}</div><h2 style='margin:4px 0'>Day ${o.day||1}</h2><small style='color:var(--mu)'>${o.t} · ${AV[o.l]} Level ${o.l+1}</small><p>${esc(o.x)}</p>${o.img?`<img src='${o.img}' alt='' style='width:100%;border-radius:12px'>`:''}<button class='btn s'>Close</button><button class='btn s' style='color:#e5484d' onclick='event.stopPropagation();delN(${k})'>🗑 Delete memory</button>`;$('ns').classList.add('on')}
+function delN(k){S.notes.splice(k,1);save();$('ns').classList.remove('on');render();if($('jf').classList.contains('on'))openJ();toast('Memory deleted')}
+function moti(){return Q[Math.floor(Math.random()*Q.length)]+(S.name?' You can do it, '+S.name+'!':'')+' 🔥'}
+function rep(){const d=S.tasks.filter(t=>t.d).length,full=Object.values(S.hist).filter(x=>x[0]==x[1]).length;return `Day ${S.day}: ${d}/${S.tasks.length} goals today. ${S.xp} XP, level ${lvl()+1}, streak ${S.streak}. ${full} full day${full==1?'':'s'} completed and ${S.notes.length} ${S.notes.length==1?'memory':'memories'} saved.`}
+function levelUp(){const d=document.createElement('div');d.className='lu';d.innerHTML=`<div><div class='big'>${AV[lvl()]}</div><h2>LEVEL UP!</h2><p>You are now a ${TITLE[lvl()]}</p></div>`;d.onclick=()=>d.remove();document.body.appendChild(d);confetti();setTimeout(()=>d.remove(),4000)}
+function render(){head();map();deco();tasks();notes();jpath();stats();banner();chips()}
+const BD=[{id:'a',e:'🌱',n:'First step',d:'Finish 1 goal',f:()=>(S.tot||0)>=1},{id:'b',e:'🎩',n:'Hat trick',d:'3 goals in a day',f:()=>S.tasks.filter(t=>t.d).length>=3&&!(S.rest||{})[S.day]},{id:'c',e:'🏁',n:'Perfect day',d:'Finish every goal',f:()=>S.tasks.length>0&&S.tasks.every(t=>t.d)&&!(S.rest||{})[S.day]},{id:'d',e:'🔥',n:'On fire',d:'3-day streak',f:()=>(S.best||0)>=3},{id:'e',e:'⚡',n:'Week warrior',d:'7-day streak',f:()=>(S.best||0)>=7},{id:'f',e:'🏔️',n:'Climber',d:'Reach level 3',f:()=>lvl()>=2},{id:'g',e:'💎',n:'XP hunter',d:'Earn 300 XP',f:()=>S.xp>=300},{id:'h',e:'📖',n:'Storyteller',d:'Save 5 memories',f:()=>S.notes.length>=5},{id:'i',e:'📸',n:'Photographer',d:'Add 3 photos',f:()=>S.notes.filter(n=>n.img).length>=3},{id:'j',e:'🎯',n:'Deep focus',d:'60 focus minutes',f:()=>(S.min||0)>=60}];
+function bdg(){S.bd=S.bd||{};S.best=Math.max(S.best||0,S.streak);let n=0;BD.forEach(b=>{if(!S.bd[b.id]&&b.f()){S.bd[b.id]=S.day;n++;setTimeout(()=>toast('🏅 Badge unlocked: '+b.n),2600+n*3300)}});if(n)save()}
+function ins(){const d=S.day,pc=i=>{if(i==d){const n=S.tasks.length||1;return Math.round(S.tasks.filter(t=>t.d).length/n*100)}const h=S.hist[i];return h&&h[1]?Math.round(h[0]/h[1]*100):0},days=[];
+ for(let i=Math.max(1,d-6);i<=d;i++)days.push(i);
+ const ps=days.map(pc),avg=Math.round(ps.reduce((a,b)=>a+b,0)/ps.length),mm=S.min||0,fc=S.fc,kp=(e,v,l)=>`<div class='card kp'><div>${e}</div><b>${v}</b><small>${l}</small></div>`;
+ $('ik').innerHTML=kp('🔥',S.streak+' / '+(S.best||S.streak),'Streak / best')+kp('⭐',S.xp,'Total XP')+kp('✅',S.tot||0,'Goals completed')+kp('⏱',mm>=60?Math.floor(mm/60)+'h '+mm%60+'m':mm+'m','Focus time');
+ $('iw').innerHTML=`<b>Last 7 days</b><div class='wk'>${days.map((x,i)=>`<div><div class='col'><i style='height:${Math.max(4,ps[i])}%'></i></div><small>${x==d?'Today':'D'+x}</small><small>${ps[i]}%</small></div>`).join('')}</div><p class='mu' style='margin:8px 0 0'>Average ${avg}%. ${avg>=80?'Superb consistency! 🏆':avg>=50?'Solid progress. Aim for one more goal a day.':'Start small: finish just one goal today.'}</p>`;
+ $('ifc').innerHTML=fc?`<b>🎯 Focus session</b><div class='cnt' id='fcd' style='text-align:center'>${fmt(Math.max(0,Math.ceil((fc.end-Date.now())/1000)))}</div><button class='btn s' onclick='fstop()'>Cancel</button>`:`<b>🎯 Focus timer</b><p class='mu' style='margin:4px 0'>A distraction-free session. +10 XP when you finish.</p><div class='chips'>${[15,25,45,60].map(m=>`<button class='chip' onclick='fstart(${m})'>${m} min</button>`).join('')}</div>`;
+ $('ib').innerHTML=BD.map(b=>{const g=S.bd&&S.bd[b.id];return `<div class='bd ${g?'on':''}'><div>${g?b.e:'🔒'}</div><b>${b.n}</b><small>${b.d}</small></div>`}).join('');
+ $('ic').textContent=Object.keys(S.bd||{}).length+'/'+BD.length}
+function fstart(m){if(S.fc)return;S.fc={end:Date.now()+m*60000,m};save();ins()}
+function fstop(){S.fc=null;save();ins()}
+function ftick(){const f=S.fc;if(!f)return;const r=f.end-Date.now();if(r<=0){S.fc=null;S.xp+=10;S.min=(S.min||0)+f.m;save();render();toast('🎯 Focus session done! +10 XP');ping('Focus session complete 🎯');confetti();return}const e=$('fcd');if(e)e.textContent=fmt(Math.ceil(r/1000))}
+setInterval(ftick,1000);
+function rest(){S.rest=S.rest||{};if(S.rest[S.day])return 'Today is already a rest day 😴';if(Object.keys(S.rest).some(k=>k>S.day-7))return 'One rest day per week 😴';if(S.tasks.some(t=>t.d))return 'You already started today. Finish it, or rest tomorrow.';S.rest[S.day]=1;S.tasks.forEach(t=>t.d=1);save();render();return 'Rest day logged 😴 Your streak is protected.'}
+function share(){const t=`🗺️ My Journey: Day ${S.day}, level ${lvl()+1} ${TITLE[lvl()]}, ${S.xp} XP, 🔥 streak ${S.streak}, ${S.tot||0} goals done, ${Object.keys(S.bd||{}).length} badges.`;if(navigator.share){navigator.share({text:t}).catch(()=>{})}else{try{navigator.clipboard.writeText(t);toast('Progress copied 📋')}catch(e){toast('Sharing is not available here')}}}
+const _r=render;render=function(){_r();bdg();if($('p-in').classList.contains('on'))ins()};
+const _f=finish;finish=function(){const t=cur,ok=t&&!t.d&&prog(t)>=t.g,m=ok&&t.k=='t'?t.g:0;_f();if(ok){S.tot=(S.tot||0)+1;S.min=(S.min||0)+m;bdg();save()}};
+const _c=chips;chips=function(){_c();$('qk').insertAdjacentHTML('beforeend',`<button class="chip" data-q="focus 25" onclick="qs(this.dataset.q)">🎯 Focus 25</button><button class="chip" data-q="stats" onclick="qs(this.dataset.q)">📊 Insights</button>`)};
+const _h=HELP;HELP=function(){return _h()+`
+
+📊 INSIGHTS tab: weekly chart, streaks, badges, focus timer, rest day and sharing.
+• stats · badges · focus 25 · rest day · share`};
+const _b=brain;brain=function(q){const s=q.toLowerCase().trim();
+ if(s.startsWith('stats')||s.startsWith('insight')||s.includes('badge')){setTimeout(()=>go2('in'),300);return{t:`📊 ${Object.keys(S.bd||{}).length}/${BD.length} badges, streak ${S.streak}, ${S.tot||0} goals done. Opening Insights…`}}
+ const fm=s.match(/^focus( [0-9]+)?/);if(fm){if(S.fc)return{t:'A focus session is already running 🎯'};const m=Math.min(120,Math.max(5,+(fm[1]||25)));fstart(m);return{t:`🎯 Focus session started: ${m} minutes. Open Insights to watch the timer.`}}
+ if(s.includes('rest day'))return{t:rest()};
+ if(s.startsWith('share')){share();return{t:'Sharing your progress 📤'}}
+ return _b(q)};
+document.querySelectorAll('nav button').forEach(b=>b.addEventListener('click',()=>{if(b.dataset.p=='in')ins()}));
+let bk=null,bt;
+clrC=function(){bk=S.chat.slice();S.chat=[];greet();save();$('sst').classList.remove('on');go2('ai');drawC();chips();$('undo').style.display='';clearTimeout(bt);bt=setTimeout(()=>{bk=null;$('undo').style.display='none'},8000);toast('Chat cleared 🧹')};
+function undoC(){if(!bk)return;S.chat=bk;bk=null;save();drawC();$('undo').style.display='none';toast('Chat restored ↩')}
+const vv=window.visualViewport;if(vv)vv.addEventListener('resize',()=>document.documentElement.classList.toggle('kb',innerHeight-vv.height>150));
+$('ci').addEventListener('focus',()=>setTimeout(()=>$('ci').scrollIntoView({block:'center',behavior:'smooth'}),300));
+document.addEventListener('visibilitychange',()=>document.documentElement.classList.toggle('paused',document.hidden));
+let pend=null;
+const CL={red:'#e5484d',green:'#22b573',orange:'#f0a93a',blue:'#0ea5e9',purple:'#8b5cf6',pink:'#d946ef',default:''};
+const JK=['Why did the scarecrow win an award? He was outstanding in his field.','I told my legs to run. They said they would walk on it.','Why did the gym close? It just did not work out.','What do you call a lazy kangaroo? A pouch potato.'];
+const TP=['Drink a glass of water before every workout.','Study in 25 minute blocks with 5 minute breaks.','Sleep 7 to 9 hours. Recovery builds progress.','Warm up for 5 minutes before you jog.','Write your top 3 goals the night before.','Speak slowly and breathe from your belly for clearer speech.'];
+const rnd=a=>a[Math.floor(Math.random()*a.length)];
+const em=n=>{n=n.toLowerCase();const f=[['run','🏃'],['jog','🏃'],['walk','🚶'],['read','📖'],['book','📖'],['study','📚'],['water','💧'],['yoga','🧘'],['medit','🧠'],['gym','🏋️'],['lift','🏋️'],['cycl','🚴'],['bike','🚴'],['swim','🏊'],['push','🤜'],['squat','🦵'],['write','✍️'],['code','💻'],['sleep','😴']].find(x=>n.includes(x[0]));return f?f[1]:'⭐'};
+function ping(m){if(!S.set.rem)return;try{if('Notification' in window&&Notification.permission==='granted')new Notification('Journey',{body:m})}catch(e){}}
+function applySet(){const r=document.documentElement,s=S.set;if(s.theme=='auto')r.removeAttribute('data-theme');else r.setAttribute('data-theme',s.theme);if(s.ac)r.style.setProperty('--ac',s.ac);else r.style.removeProperty('--ac');document.body.style.fontSize=s.fs+'px';r.classList.toggle('noa',!s.anim)}
+function setS(el){const k=el.dataset.k;let v=el.type=='checkbox'?(el.checked?1:0):el.value;if(['fs'].includes(k))v=+v;S.set[k]=v;save();applySet();if(k=='ac'||k=='theme')toast('Updated ✨')}
+function openSet(){const s=S.set,
+ r=(l,c)=>`<div class='sr'><span>${l}</span><div>${c}</div></div>`,
+ o=(k,a)=>`<select data-k='${k}' onchange='setS(this)'>${a.map(x=>`<option value='${x[0]}' ${String(s[k])==String(x[0])?'selected':''}>${x[1]}</option>`).join('')}</select>`,
+ sw=['','#e5484d','#22b573','#f0a93a','#0ea5e9','#8b5cf6','#d946ef'].map(c=>`<button class='sw' data-k='ac' value='${c}' style='background:${c||'linear-gradient(135deg,#5b5bf0,#8083ff)'}' onclick='setS(this)' aria-label='Accent colour'></button>`).join(''),
+ ck=k=>`<input type='checkbox' data-k='${k}' ${s[k]?'checked':''} onchange='setS(this)'>`;
+ $('ssb').innerHTML=`<div class='sh2'>🎨 Appearance</div>`+r('Theme',o('theme',[['auto','Auto'],['light','Light'],['dark','Dark']]))+r('Accent',sw)+r('Text size',o('fs',[[14,'Small'],[16,'Normal'],[18,'Large'],[20,'Extra large']]))+r('Animations',ck('anim'))
+ +`<div class='sh2'>🔔 Alerts</div>`+r('System notifications',ck('rem'))+`<button class='btn s' onclick='notif()'>🔔 Send test notification</button>`
+ +`<div class='sh2'>👤 Account and data</div><button class='btn s' onclick='$("sst").classList.remove("on");askName()'>👤 Edit profile</button><button class='btn s' onclick='clrC()'>🧹 Clear chat</button><button class='btn s' id='rst' style='color:#e5484d' onclick='rstA()'>⚠️ Reset all data</button>`;
+ $('sst').classList.add('on')}
+function clrC(){S.chat=[];greet();save();drawC();toast('Chat cleared')}
+function rstA(){const b=$('rst');if(b.dataset.c){window.nosave=1;try{localStorage.removeItem('jr')}catch(e){}location.reload();return}b.dataset.c=1;b.textContent='Tap again to erase everything';setTimeout(()=>{b.dataset.c='';b.textContent='⚠️ Reset all data'},4000)}
+function greet(){S.chat.push({r:'a',t:`Hi${S.name?' '+S.name:''}! I’m your Journey assistant 🤖
+I can start goals, log water, save notes and change settings.
+Tap a suggestion below, or type “help” to see everything.`})}
+function push(r,t,m){S.chat.push({r,t,m});if(S.chat.length>60)S.chat.shift();save();drawC()}
+function drawC(){const c=$('cm');c.innerHTML=S.chat.map(m=>`<div class='m ${m.r}'>${esc(m.t)}</div>`).join('');c.scrollTop=c.scrollHeight}
+function typing(){const c=$('cm'),d=document.createElement('div');d.className='m a dots';d.innerHTML='<i></i><i></i><i></i>';c.appendChild(d);c.scrollTop=c.scrollHeight;return()=>d.remove()}
+function chips(){const t=nextT(),a=[],q=x=>esc(x).replace(/"/g,'&quot;');
+ if(t)a.push(['▶ Start '+t.n,'start '+t.n]);a.push(['📊 Progress','progress']);
+ if(S.tasks.some(x=>x.k=='c'&&!x.d&&x.n.toLowerCase().includes('water')))a.push(['💧 Log water','water drank']);
+ a.push(['📝 Add note','note '],['🌬️ Breathe','breathe'],['❓ Help','help']);
+ $('qk').innerHTML=a.map(x=>`<button class="chip" data-q="${q(x[1])}" onclick="qs(this.dataset.q)">${esc(x[0])}</button>`).join('');
+ $('cst').textContent=t?'Next up: '+t.e+' '+t.n:'All goals done today 🎉'}
+function qs(q){if(q=='note '){const i=$('ci');i.value=q;i.focus();return}send(q)}
+function send(t){t=(t||$('ci').value).trim();if(!t)return;$('ci').value='';push('u',t);const done=typing();setTimeout(()=>{done();push('a',(brain(t)||{t:'Done.'}).t);chips()},450)}
+function go2(p){document.querySelector('nav button[data-p='+p+']').click()}
+function addNote(x){S.notes.unshift({x,img:'',day:S.day,l:lvl(),e:AV[lvl()],t:new Date().toLocaleString([],{dateStyle:'medium',timeStyle:'short'})});save();render()}
+function addG(q){let n=q.replace(/^add (a )?(goal )?/i,'').trim(),k='t',g=30,u='';const m=n.match(/([0-9]+) ?([a-zA-Z]*)$/);
+ if(m){g=+m[1];u=m[2].toLowerCase();n=n.slice(0,m.index).trim();if(/^h(ou)?rs?$/.test(u)){g*=60;u=''}else if(u&&!/^min/.test(u))k='c'}
+ if(!n)n='New goal';n=n[0].toUpperCase()+n.slice(1);g=Math.max(1,g);S.tasks.push({id:Date.now(),n,e:em(n),k,g,u:k=='c'?u:'',at:'',d:0});save();render();
+ return{t:`➕ Added ${em(n)} ${n} (${g} ${k=='t'?'min':u}) to your road.
+Tap ✏️ in Routine to set a reminder time.`}}
+function breathe(){setTimeout(()=>{$('nsb').innerHTML=`<div class='br'><div class='bc'></div></div><h2 id='bt' style='margin:4px 0 12px'>Get ready…</h2><button class='btn s'>Close</button>`;$('ns').classList.add('on');const P=['Breathe in…','Hold…','Breathe out…'],D=[4000,4000,6000];let i=0;const tick=()=>{const b=$('bt');if(!b||!$('ns').classList.contains('on'))return;b.textContent=P[i];setTimeout(tick,D[i]);i=(i+1)%3};tick()},300);return{t:'🌬️ Let’s breathe together: in for 4, hold for 4, out for 6. Follow the circle.'}}
+function HELP(){return `📖 Everything Journey can do
+
+🗺️ MAP: your road of daily goals. Tap a stop to start. Scenery changes as you level up.
+✅ ROUTINE: timers and counters, ✏️ edit, ↕ reorder, a workout library and ⏰ reminders.
+📖 JOURNAL: notes and photos pinned on your journey path. Tap the map for the whole journey.
+👤 PROFILE: tap your avatar for name and photo.
+⭐ XP, levels, streaks and celebrations.
+
+🤖 TYPE A MESSAGE:
+• next · progress · level · streak · motivate
+• start <goal> (e.g. “start jog”)
+• add goal <name> <number> (e.g. “add goal read 20 pages”)
+• water (log a glass)
+• note <text> (save to your journal)
+• new day · whole journey · reorder
+• open map / routine / journal
+• breathe · joke · tip
+• dark mode · light mode · theme red / green / blue…
+• bigger text · smaller text
+• settings · profile · clear chat · reset
+
+⚙️ Settings: theme, accent colour, text size, animations and alerts.`}
+function brain(q){const s=q.toLowerCase().trim().replace(/[.!?]+$/,''),has=(...w)=>w.some(x=>s.includes(x));
+ if(pend){const p=pend;pend=null;if(p=='reset'&&s=='yes reset'){window.nosave=1;try{localStorage.removeItem('jr')}catch(e){}setTimeout(()=>location.reload(),700);return{t:'Everything erased. Restarting… 🌱'}}return{t:'Reset cancelled. Your data is safe ✅'}}
+ if(/^(hi|hello|hey|namaste)( |$)/.test(s))return{t:`Hey${S.name?' '+S.name:''}! 👋 ${advice()}`};
+ if(/^(help|\?|commands|features)/.test(s)||has('what can you do'))return{t:HELP()};
+ if(s.startsWith('setting')||has('preferences','change ui','change theme','customize')){setTimeout(openSet,300);return{t:'Opening settings ⚙️'}}
+ if(has('dark mode','dark theme')){S.set.theme='dark';save();applySet();return{t:'Dark mode on 🌙'}}
+ if(has('light mode','light theme')){S.set.theme='light';save();applySet();return{t:'Light mode on ☀️'}}
+ if(has('auto theme','system theme')){S.set.theme='auto';save();applySet();return{t:'Theme follows your phone 📱'}}
+ const cc=s.match(/(theme|colour|color|accent) (red|green|orange|blue|purple|pink|default)/);if(cc){S.set.ac=CL[cc[2]];save();applySet();return{t:'Accent changed to '+cc[2]+' 🎨'}}
+ if(has('bigger text','larger text','text bigger')){S.set.fs=Math.min(20,S.set.fs+2);save();applySet();return{t:'Text size '+S.set.fs+'px 🔎'}}
+ if(has('smaller text','text smaller')){S.set.fs=Math.max(14,S.set.fs-2);save();applySet();return{t:'Text size '+S.set.fs+'px 🔎'}}
+ if(has('breath','relax','calm down'))return breathe();
+ if(has('joke'))return{t:'😄 '+rnd(JK)};
+ if(s=='tip'||s.startsWith('tip ')||has('tips','give me a tip'))return{t:'💡 '+rnd(TP)};
+ if(s=='next'||s=='goal'||has('next goal','what next','what should i do','my goal'))return{t:advice()};
+ if(has('motivat','inspire','cheer'))return{t:moti()};
+ if(has('progress','stats','report','summary','how am i'))return{t:rep()};
+ if(has('level','xp'))return{t:`${AV[lvl()]} Level ${lvl()+1} ${TITLE[lvl()]}, ${S.xp} XP. ${lvl()<5?(60-S.xp%60)+' XP to the next level.':'Max level reached! 🏆'}`};
+ if(has('streak'))return{t:`🔥 Your streak is ${S.streak} day${S.streak==1?'':'s'}. Finish every goal today to grow it.`};
+ if(/^(start|begin|open|do|play) /.test(s)){const n=s.replace(/^(start|begin|open|do|play) /,'').replace(/^(the|my) /,''),t=S.tasks.find(x=>x.n.toLowerCase().includes(n)||n.includes(x.n.toLowerCase()));if(t){if(t.d)return{t:t.n+' is already done today ✅'};setTimeout(()=>openS(t.id),300);return{t:'Opening '+t.e+' '+t.n+'…'}}}
+ if(/^add /.test(s))return addG(q);
+ if(s=='water'||(has('water')&&has('drank','drink','log','+1','had','glass'))){const w=S.tasks.find(t=>t.k=='c'&&t.n.toLowerCase().includes('water'));if(!w)return{t:'No water goal yet. Say “add goal drink water 8 glasses” 💧'};if(w.d)return{t:'Your water goal is already done today 💧✅'};S.cnt[w.id]=(S.cnt[w.id]||0)+1;save();const c=S.cnt[w.id];return{t:c>=w.g?`💧 ${c}/${w.g} ${w.u}! Goal reached. Open it on the map to finish and claim XP.`:`💧 Logged! ${c}/${w.g} ${w.u} so far.`}}
+ const nm=q.match(/^(note|journal|remember|log)[: ]+(.+)/i);if(nm){addNote(nm[2]);return{t:'📝 Saved to today’s journey: “'+nm[2]+'”'}}
+ if(has('new day','next day')){newDay();return{t:'Day '+S.day+' started ☀️ Fresh road ahead!'}}
+ if(has('whole journey','my journey','journey map','full journey')){setTimeout(openJ,300);return{t:'Opening your whole journey 🗺️'}}
+ if(has('reorder','rearrange')){go2('rt');if(!rm)rord();return{t:'Use ▲ ▼ to reorder your goals ↕'}}
+ const nv={map:'map',home:'map',routine:'rt',goals:'rt',journal:'jn',diary:'jn'}[s.replace(/^(open|go to|show) /,'')];if(nv){go2(nv);return{t:'Here you go 👍'}}
+ if(has('profile','photo','avatar')){setTimeout(askName,300);return{t:'Opening your profile 👤'}}
+ if(has('notification')){notif();return{t:'Test notification sent 🔔'}}
+ if(has('clear chat')){setTimeout(clrC,350);return{t:'Clearing chat…'}}
+ if(s=='reset'||has('reset all','erase everything')){pend='reset';return{t:'⚠️ This erases all goals, journal and settings. Type “yes reset” to confirm, or anything else to cancel.'}}
+ if(has('thank'))return{t:'Anytime! Keep going 💪'};
+ if(has('who are you','your name'))return{t:'I’m your Journey coach 🤖 I track your road, cheer you on and keep your goals on track.'};
+ return{t:`I didn’t catch that${S.name?', '+S.name:''} 🤔
+Try “next”, “add goal read 20 pages”, “start jog” or “help” to see everything.`}}
+S.set=Object.assign({theme:'auto',ac:'',fs:16,anim:1,rem:1},S.set||{});['tts','rate','pitch','voice','lang'].forEach(k=>delete S.set[k]);S.chat=S.chat||[];if(S.cv!==2){S.cv=2;S.chat=[]}if(!S.chat.length)greet();
+applySet();drawC();
+document.querySelectorAll('nav button').forEach(b=>b.addEventListener('click',()=>{if(b.dataset.p=='ai')setTimeout(drawC,60)}));
+rollover();render();
+if(!S.name)setTimeout(()=>$('nm').classList.add('on'),400);
+</script>
+</body>
+</html>
